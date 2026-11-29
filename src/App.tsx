@@ -17,6 +17,7 @@ const GuitarTunerPage = lazy(() => import('./pages/GuitarTunerPage').then(module
 const ToolsPage = lazy(() => import('./pages/ToolsPage').then(module => ({ default: module.ToolsPage })))
 const MetronomePage = lazy(() => import('./pages/MetronomePage').then(module => ({ default: module.MetronomePage })))
 const TabEditorPage = lazy(() => import('./pages/TabEditorPage').then(module => ({ default: module.TabEditorPage })))
+const EarTrainingPage = lazy(() => import('./pages/EarTrainingPage').then(module => ({ default: module.EarTrainingPage })))
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then(module => ({ default: module.SettingsPage })))
 
 export default function App() {
@@ -97,6 +98,7 @@ export default function App() {
         <Route path="tuner" element={<Navigate to="/tools/tuner" replace />} />
         <Route path="metronome" element={<Navigate to="/tools/metronome" replace />} />
         <Route path="tab-editor" element={<TabEditorPage />} />
+        <Route path="ear-training" element={<EarTrainingPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route></Routes>

@@ -102,6 +102,26 @@ test('tools hub opens a configurable metronome', async ({ page }, testInfo) => {
   expect(overflow).toBe(false)
 })
 
+test('ear training provides pitch production, recognition, and saved progress', async ({ page }) => {
+  await page.goto('/ear-training')
+  await expect(page.getByRole('heading', { name: 'Ear training' })).toBeVisible()
+  await expect(page.getByText('220.0 Hz target')).toBeVisible()
+  await page.getByLabel('Voice range').selectOption('higher')
+  await expect(page.getByText('440.0 Hz target')).toBeVisible()
+  await page.getByRole('button', { name: 'C → A bridge' }).click()
+  await expect(page.getByRole('button', { name: 'Play C anchor' })).toBeVisible()
+  await page.getByRole('button', { name: 'Play first tone' }).click()
+  await expect(page.getByRole('button', { name: 'A', exact: true })).toBeEnabled()
+  await page.getByRole('button', { name: 'A', exact: true }).click()
+  await expect(page.locator('.recognition-feedback')).toBeVisible()
+  await expect(page.locator('.ear-stats>div').nth(1).locator('strong')).toContainText('/1')
+  await page.reload()
+  await expect(page.locator('.ear-stats>div').nth(1).locator('strong')).toContainText('/1')
+  await expect(page.getByRole('link', { name: 'Ear Training' })).toBeVisible()
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)
+  expect(overflow).toBe(false)
+})
+
 test('tab editor accepts frets, note names, timing, and saves its draft', async ({ page }) => {
   await page.goto('/tab-editor')
   await expect(page.getByRole('heading', { name: 'Tab editor' })).toBeVisible()
