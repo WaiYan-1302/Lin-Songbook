@@ -26,7 +26,8 @@ export const TAB_TIME_SIGNATURES = [
 
 export type TabDuration = typeof TAB_DURATIONS[number]['value']
 export type TabTimeSignature = typeof TAB_TIME_SIGNATURES[number]['id']
-export type TabStep = { id: string; frets: Array<number | null>; duration: TabDuration; triplet?: boolean }
+export type TabBar = { id: string }
+export type TabStep = { id: string; barId?: string; frets: Array<number | null>; duration: TabDuration; triplet?: boolean }
 
 const NOTE_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B']
 

@@ -1,15 +1,20 @@
-import { groupTabMeasures, TAB_STRINGS, tabNoteName, timeSignatureDetails, type TabStep, type TabTimeSignature } from '../music/tabEditor'
+import { Trash2 } from 'lucide-react'
+import { TAB_STRINGS, tabNoteName, tabStepBeats, timeSignatureDetails, type TabBar, type TabStep, type TabTimeSignature } from '../music/tabEditor'
 
 export type TabDisplayMode = 'tab' | 'notation'
 
 type Props = {
+  bars: TabBar[]
   steps: TabStep[]
   timeSignature: TabTimeSignature
   displayMode: TabDisplayMode
   selectedStep: number
   activeStep: number
   bpm: number
-  onSelect: (index: number) => void
+  selectedBarId: string
+  onSelect: (index: number, barId: string) => void
+  onSelectBar: (barId: string) => void
+  onDeleteBar: (barId: string) => void
 }
 
 const SHARP_PITCHES = new Set([1, 3, 6, 8, 10])
@@ -47,14 +52,29 @@ function NoteGlyph({ stringIndex, fret, step, x }: { stringIndex: number; fret: 
   </g>
 }
 
-export function TabScoreSheet({ steps, timeSignature, displayMode, selectedStep, activeStep, bpm, onSelect }: Props) {
-  const { capacity, measures } = groupTabMeasures(steps, timeSignature)
+export function TabScoreSheet({ bars, steps, timeSignature, displayMode, selectedStep, activeStep, bpm, selectedBarId, onSelect, onSelectBar, onDeleteBar }: Props) {
   const signature = timeSignatureDetails(timeSignature)
+  const capacity = signature.numerator * (4 / signature.denominator)
+  const measures = bars.map((bar, barIndex) => {
+    let duration = 0
+    const events = steps.flatMap((step, index) => {
+      if (step.barId !== bar.id) return []
+      const beats = tabStepBeats(step)
+      const event = { step, index, start: duration, beats }
+      duration += beats
+      return [event]
+    })
+    return { bar, number: barIndex + 1, duration, events }
+  })
 
   return <div className={`score-paper ${displayMode}`} data-view={displayMode}>
     <div className="score-tempo-mark">♩ = {bpm}</div>
     <div className="score-measures">
-      {measures.map(measure => <div className={`score-measure ${displayMode}`} key={measure.number}>
+      {!bars.length && <div className="no-score-bars"><strong>No bars yet</strong><span>Use “Add bar” to begin the score.</span></div>}
+      {measures.map(measure => {
+        const visualCapacity = Math.max(capacity, measure.duration)
+        return <div className={`score-measure ${displayMode}${selectedBarId === measure.bar.id ? ' selected-bar' : ''}`} key={measure.bar.id}>
+        <button className="delete-score-bar" aria-label={`Delete bar ${measure.number}`} title="Delete this bar" onClick={() => onDeleteBar(measure.bar.id)}><Trash2 /></button>
         <svg viewBox="0 0 300 164" role="img" aria-label={`Measure ${measure.number}, ${displayMode === 'tab' ? 'tablature' : 'standard notation'}`}>
           <text x="8" y="17" className="measure-number">{measure.number}</text>
           {displayMode === 'tab' ? <>
@@ -62,7 +82,7 @@ export function TabScoreSheet({ steps, timeSignature, displayMode, selectedStep,
             <text x="3" y="82" className="tab-clef">T</text><text x="3" y="97" className="tab-clef">A</text><text x="3" y="112" className="tab-clef">B</text>
             {measure.number === 1 && <><text x="25" y="76" className="time-signature">{signature.numerator}</text><text x="25" y="107" className="time-signature">{signature.denominator}</text></>}
             {measure.events.map(event => {
-              const x = 54 + (event.start / capacity) * 216
+              const x = 54 + (event.start / visualCapacity) * 216
               const frets = event.step.frets.map((fret, stringIndex) => ({ fret, stringIndex })).filter(item => item.fret !== null)
               return <g key={event.step.id} className={activeStep === event.index ? 'score-event-playing' : ''}>
                 {frets.length ? frets.map(({ fret, stringIndex }) => <text key={stringIndex} x={x} y={48 + (5 - stringIndex) * 19} className="tab-fret-number">{fret}</text>) : <text x={x} y="101" className="empty-position">·</text>}
@@ -74,7 +94,7 @@ export function TabScoreSheet({ steps, timeSignature, displayMode, selectedStep,
             <text x="20" y="103" className="treble-clef">𝄞</text>
             {measure.number === 1 && <><text x="54" y="79" className="time-signature">{signature.numerator}</text><text x="54" y="104" className="time-signature">{signature.denominator}</text></>}
             {measure.events.map(event => {
-              const x = 82 + (event.start / capacity) * 188
+              const x = 82 + (event.start / visualCapacity) * 188
               const notes = event.step.frets.map((fret, stringIndex) => ({ fret, stringIndex })).filter(item => item.fret !== null) as { fret: number; stringIndex: number }[]
               return <g key={event.step.id} className={activeStep === event.index ? 'score-event-playing' : ''}>
                 {notes.length ? notes.map(note => <NoteGlyph key={note.stringIndex} {...note} step={event.step} x={x} />) : <text x={x - 7} y="91" className="rest-mark">𝄽</text>}
@@ -83,20 +103,21 @@ export function TabScoreSheet({ steps, timeSignature, displayMode, selectedStep,
           </>}
           <line x1="282" x2="282" y1={displayMode === 'tab' ? 43 : 58} y2={displayMode === 'tab' ? 138 : 106} className="bar-line" />
         </svg>
+        {!measure.events.length && <button className="empty-score-bar" onClick={() => onSelectBar(measure.bar.id)} aria-label={`Select empty bar ${measure.number}`}><span>Empty bar</span><small>Select it, then choose a fret</small></button>}
         {measure.events.map(event => {
           const offset = displayMode === 'tab' ? 54 : 82
           const width = displayMode === 'tab' ? 216 : 188
-          const left = offset + (event.start / capacity) * width
-          const eventWidth = Math.max(24, event.beats / capacity * width)
+          const left = offset + (event.start / visualCapacity) * width
+          const eventWidth = Math.max(24, event.beats / visualCapacity * width)
           return <button
             key={event.step.id}
             className={`score-position${selectedStep === event.index ? ' selected' : ''}${activeStep === event.index ? ' playing' : ''}`}
             style={{ left: `${left / 3}%`, width: `${Math.min(eventWidth, 62) / 3}%` }}
             aria-label={`Select score position ${event.index + 1}`}
-            onClick={() => onSelect(event.index)}
+            onClick={() => onSelect(event.index, measure.bar.id)}
           />
         })}
-      </div>)}
+      </div>})}
     </div>
   </div>
 }

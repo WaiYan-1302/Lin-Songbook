@@ -102,3 +102,23 @@ h2 { letter-spacing: -.025em }
 .route-loading{min-height:70vh;display:grid;place-items:center;color:var(--muted);font-family:FrauncesVariable;font-size:1.2rem}
 .fret-row.muted .string-name::after{content:none}
 .fret-row.muted button.open-position::before{content:"×";position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--muted);font-size:1rem;font-weight:800}
+
+/* The score is one continuous, user-controlled row of explicit bars. */
+.score-paper{overflow-x:auto;overflow-y:hidden;scrollbar-gutter:stable}
+.score-measures{display:flex;width:max-content;min-width:100%;gap:0}
+.score-measure{flex:0 0 330px;min-width:330px;border-radius:7px;transition:background-color .15s ease,box-shadow .15s ease}
+.score-measure.selected-bar{background:color-mix(in srgb,var(--gold) 6%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--wood) 18%,transparent)}
+.delete-score-bar{position:absolute;z-index:5;top:2px;right:13px;width:27px;height:27px;display:grid;place-items:center;padding:0;border:0;border-radius:6px;background:transparent;color:var(--muted);opacity:.55}
+.delete-score-bar:hover:not(:disabled){color:var(--danger);background:color-mix(in srgb,var(--danger) 9%,transparent);opacity:1}
+.delete-score-bar:disabled{opacity:.18;cursor:not-allowed}
+.delete-score-bar svg{width:13px;height:13px}
+.empty-score-bar{position:absolute;z-index:3;left:23%;right:9%;top:37%;bottom:20%;display:grid;place-items:center;align-content:center;gap:2px;padding:6px;border:1px dashed color-mix(in srgb,var(--sage) 55%,var(--line));border-radius:8px;background:color-mix(in srgb,var(--surface) 82%,transparent);color:var(--muted)}
+.empty-score-bar:hover{border-color:var(--wood);background:color-mix(in srgb,var(--gold) 9%,var(--surface));color:var(--ink)}
+.empty-score-bar span{font-family:FrauncesVariable;font-size:.75rem;font-weight:650}
+.empty-score-bar small{font-size:.55rem}
+.no-score-bars{width:min(440px,calc(100vw - 90px));min-height:164px;display:grid;place-items:center;align-content:center;gap:4px;color:var(--muted);text-align:center}
+.no-score-bars strong{font-family:FrauncesVariable;color:var(--ink)}
+.no-score-bars span{font-size:.72rem}
+.duration-palette button:disabled{opacity:.38;cursor:not-allowed}
+.score-fretboard-row button:disabled{opacity:.45;cursor:not-allowed}
+@media (max-width:760px){.score-measure{flex-basis:300px;min-width:300px}.score-paper{padding-inline:3px}.delete-score-bar{right:8px}}
