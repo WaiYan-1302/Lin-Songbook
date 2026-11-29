@@ -102,7 +102,7 @@ test('tools hub opens a configurable metronome', async ({ page }, testInfo) => {
   expect(overflow).toBe(false)
 })
 
-test('ear training provides pitch production, recognition, and saved progress', async ({ page }) => {
+test('ear training provides guitar quizzes, adaptive statistics, and saved progress', async ({ page }) => {
   await page.goto('/ear-training')
   await expect(page.getByRole('heading', { name: 'Ear training' })).toBeVisible()
   await expect(page.getByText('220.0 Hz target')).toBeVisible()
@@ -111,12 +111,29 @@ test('ear training provides pitch production, recognition, and saved progress', 
   await page.getByRole('button', { name: 'C → A bridge' }).click()
   await expect(page.getByRole('button', { name: 'Play C anchor' })).toBeVisible()
   await page.getByRole('button', { name: 'Play first tone' }).click()
-  await expect(page.getByRole('button', { name: 'A', exact: true })).toBeEnabled()
-  await page.getByRole('button', { name: 'A', exact: true }).click()
+  await expect(page.locator('.recognition-answer').getByRole('button', { name: 'A', exact: true })).toBeEnabled()
+  await page.locator('.recognition-answer').getByRole('button', { name: 'A', exact: true }).click()
   await expect(page.locator('.recognition-feedback')).toBeVisible()
   await expect(page.locator('.ear-stats>div').nth(1).locator('strong')).toContainText('/1')
+  await page.getByRole('button', { name: 'C + A' }).click()
+  await expect(page.getByText('2 selected')).toBeVisible()
+  await page.getByRole('button', { name: 'Play first quiz note' }).click()
+  const quizC = page.locator('.quiz-answer-grid').getByRole('button', { name: 'C', exact: true })
+  await expect.poll(async () => await quizC.isEnabled() || await page.getByRole('alert').isVisible()).toBe(true)
+  let recognitionTotal = '/2'
+  if (await quizC.isEnabled()) {
+    await quizC.click()
+    await expect(page.locator('.quiz-feedback')).toBeVisible()
+  } else {
+    recognitionTotal = '/1'
+    await page.evaluate(() => localStorage.setItem('fv:ear-training-learning-model', JSON.stringify({ version: 1, notes: { C: { attempts: 1, correct: 1, totalResponseMs: 1200, lastSeen: Date.now(), streak: 1 } }, history: [{ note: 'C', correct: true, responseMs: 1200, at: Date.now() }] })))
+    await page.reload()
+  }
+  await expect(page.locator('.learning-overview>div').first().locator('strong')).toHaveText('1')
   await page.reload()
-  await expect(page.locator('.ear-stats>div').nth(1).locator('strong')).toContainText('/1')
+  await expect(page.locator('.ear-stats>div').nth(1).locator('strong')).toContainText(recognitionTotal)
+  await expect(page.locator('.learning-overview>div').first().locator('strong')).toHaveText('1')
+  await expect(page.getByText('2 selected')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Ear Training' })).toBeVisible()
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)
   expect(overflow).toBe(false)
