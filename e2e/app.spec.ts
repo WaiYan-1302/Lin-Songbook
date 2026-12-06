@@ -58,6 +58,31 @@ test('Chord Lab marks only fretted and muted strings', async ({ page }) => {
   await expect(page.locator('.fretboard .fret-row.muted')).toHaveCount(1)
 })
 
+test('Chord Lab organizes expanded presets into searchable categories', async ({ page }) => {
+  await page.goto('/chord-lab')
+  const categories = page.getByRole('tablist', { name: 'Chord categories' })
+  await expect(categories.getByRole('tab')).toHaveCount(7)
+  await expect(page.locator('.chip-grid button')).toHaveCount(16)
+
+  await categories.getByRole('tab', { name: /^Major/ }).click()
+  await expect(page.locator('.chip-grid button')).toHaveCount(12)
+  await expect(page.getByRole('button', { name: 'C#', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Bb', exact: true })).toBeVisible()
+
+  await categories.getByRole('tab', { name: /^7th/ }).click()
+  await expect(page.getByRole('button', { name: 'C7', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Cmaj7', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Cm7', exact: true })).toBeVisible()
+
+  await categories.getByRole('tab', { name: /^All/ }).click()
+  expect(await page.locator('.chip-grid button').count()).toBeGreaterThan(100)
+
+  await page.getByPlaceholder('Try Cmaj7…').fill('F#m7')
+  await page.getByRole('button', { name: 'F#m7', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'F#m7', exact: true })).toBeVisible()
+  await expect(page.locator('.voicing-list button')).not.toHaveCount(0)
+})
+
 test('song roadmap shows diagrams and saves a custom section', async ({ page }) => {
   await page.goto('/songbook/demo-1')
   await expect(page.getByRole('heading', { name: 'Chord roadmap' })).toBeVisible()
