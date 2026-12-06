@@ -44,6 +44,18 @@ test('Chord Lab marks only fretted and muted strings', async ({ page }) => {
   await expect(page.locator('.fretboard button[data-active="true"]')).toHaveCount(3)
   await expect(page.locator('.fretboard button.open-position[data-active="true"]')).toHaveCount(0)
   await expect(page.locator('.fretboard .fret-row.muted')).toHaveCount(1)
+  await expect(page.locator('.fretboard')).toHaveClass(/show-notes/)
+  await expect(page.locator('.fret-note')).toHaveCount(78)
+  await expect(page.locator('.fret-note').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Hide notes' }).click()
+  await expect(page.locator('.fretboard')).not.toHaveClass(/show-notes/)
+  await expect(page.locator('.fret-note').first()).toBeHidden()
+  await page.getByRole('button', { name: 'Show notes' }).click()
+  await page.getByRole('button', { name: 'Mute G string' }).click()
+  await expect(page.locator('.fretboard .fret-row.muted')).toHaveCount(2)
+  await expect(page.getByRole('button', { name: 'Unmute G string' })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Unmute G string' }).click()
+  await expect(page.locator('.fretboard .fret-row.muted')).toHaveCount(1)
 })
 
 test('song roadmap shows diagrams and saves a custom section', async ({ page }) => {
