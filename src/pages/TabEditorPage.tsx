@@ -74,8 +74,11 @@ export function TabEditorPage() {
   const [fretPage, setFretPage] = useState<0 | 12>(0)
   const [playing, setPlaying] = useState(false)
   const [activeStep, setActiveStep] = useState(-1)
+  const [vibratingString, setVibratingString] = useState<number | null>(null)
   const [message, setMessage] = useState('Score saved on this device')
   const timerRef = useRef<number | null>(null)
+  const vibrationFrame = useRef<number | null>(null)
+  const vibrationTimer = useRef<number | null>(null)
   const playingRef = useRef(false)
   const stepsRef = useRef(steps)
   const bpmRef = useRef(bpm)
@@ -88,6 +91,10 @@ export function TabEditorPage() {
     localStorage.setItem(draftKey, JSON.stringify({ title, bpm, displayMode, timeSignature, loop, bars, steps }))
     setMessage('Score saved on this device')
   }, [title, bpm, displayMode, timeSignature, loop, bars, steps])
+  useEffect(() => () => {
+    if (vibrationFrame.current !== null) window.cancelAnimationFrame(vibrationFrame.current)
+    if (vibrationTimer.current !== null) window.clearTimeout(vibrationTimer.current)
+  }, [])
 
   const stopPlayback = useCallback(() => {
     playingRef.current = false
@@ -145,6 +152,13 @@ export function TabEditorPage() {
     setSteps(items => items.map((step, index) => index === stepIndex ? { ...step, frets: step.frets.map((value, string) => string === stringIndex ? fret : value) } : step))
   }
   const audition = (stringIndex: number, fret: number) => {
+    if (vibrationFrame.current !== null) window.cancelAnimationFrame(vibrationFrame.current)
+    if (vibrationTimer.current !== null) window.clearTimeout(vibrationTimer.current)
+    setVibratingString(null)
+    vibrationFrame.current = window.requestAnimationFrame(() => {
+      setVibratingString(stringIndex)
+      vibrationTimer.current = window.setTimeout(() => setVibratingString(null), 280)
+    })
     if (selected.step >= 0) updateFret(selected.step, stringIndex, fret)
     else setSteps(items => {
       const newStep = { ...createTabStep(makeId()), barId: selected.barId }
@@ -257,7 +271,7 @@ export function TabEditorPage() {
       <div className="virtual-fretboard-scroll">
         <div className="score-fretboard">
           <span className="fretboard-corner">String</span>{visibleFrets.map(fret => <span className="fret-number" key={fret}>{fret === 0 ? 'Open' : fret}</span>)}
-          {[5, 4, 3, 2, 1, 0].map(stringIndex => <div className="score-fretboard-row" key={stringIndex}>
+          {[5, 4, 3, 2, 1, 0].map(stringIndex => <div className={`score-fretboard-row${vibratingString === stringIndex ? ' string-vibrating' : ''}`} key={stringIndex}>
             <span className="score-string-name"><strong>{TAB_STRINGS[stringIndex].name}</strong><small>{TAB_STRINGS[stringIndex].octave}</small></span>
             {visibleFrets.map(fret => <button key={fret} disabled={!selected.barId} className={selectedStep?.frets[stringIndex] === fret ? 'active' : ''} aria-label={`${TAB_STRINGS[stringIndex].label} string, fret ${fret}, ${tabNoteName(stringIndex, fret)}`} onClick={() => audition(stringIndex, fret)}><span>{tabNoteName(stringIndex, fret).replace(/\d/, '')}</span></button>)}
           </div>)}
