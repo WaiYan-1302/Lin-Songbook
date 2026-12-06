@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, Copy, CopyPlus, FileMusic, Pause, Play, Plus, Ro
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { guitarAudio } from '../audio/GuitarAudioEngine'
 import { TabScoreSheet, type TabDisplayMode } from '../components/TabScoreSheet'
+import { StringResonance } from '../components/StringResonance'
 import { createTabStep, formatAsciiTab, groupTabMeasures, TAB_DURATIONS, TAB_STRINGS, TAB_TIME_SIGNATURES, tabNoteName, tabStepBeats, type TabBar, type TabDuration, type TabStep, type TabTimeSignature } from '../music/tabEditor'
 
 type Draft = { title: string; bpm: number; displayMode: TabDisplayMode; timeSignature: TabTimeSignature; loop: boolean; bars: TabBar[]; steps: TabStep[] }
@@ -157,7 +158,7 @@ export function TabEditorPage() {
     setVibratingString(null)
     vibrationFrame.current = window.requestAnimationFrame(() => {
       setVibratingString(stringIndex)
-      vibrationTimer.current = window.setTimeout(() => setVibratingString(null), 280)
+      vibrationTimer.current = window.setTimeout(() => setVibratingString(null), 320)
     })
     if (selected.step >= 0) updateFret(selected.step, stringIndex, fret)
     else setSteps(items => {
@@ -270,8 +271,9 @@ export function TabEditorPage() {
       <div className="virtual-fretboard-head"><div><p className="field-label">Virtual fretboard</p><h2>Press a string and fret</h2><span>{selectedStep ? `Your note is written into position ${selectedPositionInBar + 1} of this bar and played immediately.` : selected.barId ? 'This bar is empty. Your first fret press will create its first note.' : 'Add a bar before entering notes.'}</span></div><div className="fret-page-toggle"><button className={fretPage === 0 ? 'active' : ''} onClick={() => setFretPage(0)}>Frets 0–12</button><button className={fretPage === 12 ? 'active' : ''} onClick={() => setFretPage(12)}>Frets 12–24</button></div></div>
       <div className="virtual-fretboard-scroll">
         <div className="score-fretboard">
-          <span className="fretboard-corner">String</span>{visibleFrets.map(fret => <span className="fret-number" key={fret}>{fret === 0 ? 'Open' : fret}</span>)}
+          <div className="score-fretboard-header"><span className="fretboard-corner">String</span>{visibleFrets.map(fret => <span className="fret-number" key={fret}>{fret === 0 ? 'Open' : fret}</span>)}</div>
           {[5, 4, 3, 2, 1, 0].map(stringIndex => <div className={`score-fretboard-row${vibratingString === stringIndex ? ' string-vibrating' : ''}`} key={stringIndex}>
+            <StringResonance active={vibratingString === stringIndex} className="score-string-resonance" />
             <span className="score-string-name"><strong>{TAB_STRINGS[stringIndex].name}</strong><small>{TAB_STRINGS[stringIndex].octave}</small></span>
             {visibleFrets.map(fret => <button key={fret} disabled={!selected.barId} className={selectedStep?.frets[stringIndex] === fret ? 'active' : ''} aria-label={`${TAB_STRINGS[stringIndex].label} string, fret ${fret}, ${tabNoteName(stringIndex, fret)}`} onClick={() => audition(stringIndex, fret)}><span>{tabNoteName(stringIndex, fret).replace(/\d/, '')}</span></button>)}
           </div>)}

@@ -121,8 +121,6 @@ h2 { letter-spacing: -.025em }
 .no-score-bars span{font-size:.72rem}
 .duration-palette button:disabled{opacity:.38;cursor:not-allowed}
 .score-fretboard-row button:disabled{opacity:.45;cursor:not-allowed}
-.fret-row:has(.fret-cell:active)::after,.fret-row.string-vibrating::after,.score-fretboard-row button:not(:disabled):active::before,.score-fretboard-row.string-vibrating button::before{top:calc(50% - 5px);height:10px;background:var(--wood);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M0 5 C5 0 10 0 15 5 S25 10 30 5 S40 0 45 5 S55 10 60 5 S70 0 75 5 S85 10 90 5 S100 0 105 5 S115 10 120 5' fill='none' stroke='black' stroke-width='1.35' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M0 5 C5 0 10 0 15 5 S25 10 30 5 S40 0 45 5 S55 10 60 5 S70 0 75 5 S85 10 90 5 S100 0 105 5 S115 10 120 5' fill='none' stroke='black' stroke-width='1.35' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat;transform:none;transform-origin:center;animation:string-wave-decay .28s ease-out}
-@keyframes string-wave-decay{0%{transform:scaleY(.06);opacity:.8}20%{transform:scaleY(1);opacity:1}48%{transform:scaleY(.58)}72%{transform:scaleY(.24)}100%{transform:scaleY(.04);opacity:.75}}
 @media (max-width:760px){.score-measure{flex-basis:300px;min-width:300px}.score-paper{padding-inline:3px}.delete-score-bar{right:8px}}
 
 /* Ear training keeps recall, feedback, and progress visually separate. */
@@ -137,3 +135,16 @@ h2 { letter-spacing: -.025em }
 @media (max-width:760px){.bottom-nav{grid-template-columns:repeat(7,1fr);left:6px;right:6px}.bottom-nav a{font-size:.55rem}.bottom-nav a svg{width:19px}.ear-training-page .page-title-row p{font-size:.84rem}.ear-privacy{font-size:.66rem}.ear-card{padding:16px 12px}.ear-options{grid-template-columns:1fr}.production-prompt{min-height:170px}.production-prompt>strong{font-size:4.3rem}.production-feedback{grid-template-columns:auto 1fr}.production-feedback .ear-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}.production-feedback .button{width:100%}.quiz-note-picker{grid-template-columns:repeat(6,1fr)}.learning-overview{grid-template-columns:1fr 1fr}.note-stat-list{grid-template-columns:1fr}.routine-list{grid-template-columns:1fr}.routine-list li:nth-child(2){border-top:1px solid var(--line)}}
 @media (max-width:1220px){.chord-category-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:760px){.lab-sidebar .chord-browser{grid-column:auto;grid-row:auto;margin-top:0}.chord-category-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.chip-grid{max-height:190px}}
+
+/* A plucked string stays straight under contact, then rings across its full length. */
+.fret-row::after,.score-fretboard-row button::before{display:none}
+.score-fretboard-header{display:contents}
+.score-fretboard-row{position:relative;display:grid;grid-template-columns:64px repeat(13,minmax(52px,1fr));grid-column:1/-1}
+.score-string-name{position:relative;z-index:2}
+.score-fretboard-row button span{z-index:2}
+.string-resonance{position:absolute;top:50%;height:14px;transform:translateY(-50%);overflow:visible;pointer-events:none;color:#a28c7b;z-index:1}
+.string-resonance path{fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;shape-rendering:geometricPrecision}
+.string-resonance.resonating{color:var(--wood)}
+.fret-string-resonance{left:58px;width:calc(100% - 58px);z-index:0}
+.score-string-resonance{left:64px;width:calc(100% - 64px)}
+.fret-row.muted .string-resonance{opacity:.35}
